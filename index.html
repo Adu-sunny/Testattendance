@@ -1,0 +1,121 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+
+using namespace std;
+
+// Structure to store student details
+struct Student {
+    string id;
+    string name;
+    bool isPresent;
+};
+
+// Function to add a student
+void addStudent() {
+    ofstream file("attendance.txt", ios::app);
+    if (!file) {
+        cout << "Error opening file!" << endl;
+        return;
+    }
+
+    Student student;
+    cout << "Enter Student ID: ";
+    cin >> student.id;
+    cout << "Enter Student Name: ";
+    cin.ignore();
+    getline(cin, student.name);
+    student.isPresent = false;
+
+    file << student.id << "," << student.name << "," << student.isPresent << endl;
+    file.close();
+    cout << "Student added successfully!" << endl;
+}
+
+// Function to view all students
+void viewStudents() {
+    ifstream file("attendance.txt");
+    if (!file) {
+        cout << "Error opening file!" << endl;
+        return;
+    }
+
+    string line;
+    cout << "Student List:" << endl;
+    while (getline(file, line)) {
+        cout << line << endl;
+    }
+    file.close();
+}
+
+// Function to mark attendance
+void markAttendance() {
+    ifstream file("attendance.txt");
+    if (!file) {
+        cout << "Error opening file!" << endl;
+        return;
+    }
+
+    vector<Student> students;
+    string line;
+    while (getline(file, line)) {
+        Student student;
+        size_t pos1 = line.find(',');
+        size_t pos2 = line.rfind(',');
+
+        student.id = line.substr(0, pos1);
+        student.name = line.substr(pos1 + 1, pos2 - pos1 - 1);
+        student.isPresent = (line.substr(pos2 + 1) == "1");
+
+        students.push_back(student);
+    }
+    file.close();
+
+    for (auto &student : students) {
+        cout << "Mark attendance for " << student.name << " (ID: " << student.id << ") [1 for Present, 0 for Absent]: ";
+        int status;
+        cin >> status;
+        student.isPresent = (status == 1);
+    }
+
+    ofstream outFile("attendance.txt");
+    for (const auto &student : students) {
+        outFile << student.id << "," << student.name << "," << student.isPresent << endl;
+    }
+    outFile.close();
+    cout << "Attendance marked successfully!" << endl;
+}
+
+// Main function
+int main() {
+    int choice;
+    do {
+        cout << "\nAttendance Management System\n";
+        cout << "1. Add Student\n";
+        cout << "2. View Students\n";
+        cout << "3. Mark Attendance\n";
+        cout << "4. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                addStudent();
+                break;
+            case 2:
+                viewStudents();
+                break;
+            case 3:
+                markAttendance();
+                break;
+            case 4:
+                cout << "Exiting the system. Goodbye!" << endl;
+                break;
+            default:
+                cout << "Invalid choice. Please try again." << endl;
+        }
+    } while (choice != 4);
+
+    return 0;
+}
